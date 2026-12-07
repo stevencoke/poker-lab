@@ -1,0 +1,417 @@
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #293241;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.app-header span {
+  color: #8492a6;
+  font-size: 12px;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 24px 0;
+}
+
+/* 頁面導覽 */
+
+.page-nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.page-nav button {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #293241;
+  border-radius: 10px;
+  background: #161d27;
+  color: #8492a6;
+  font-weight: 600;
+}
+
+.page-nav button.active {
+  background: #203b60;
+  border-color: #3978b5;
+  color: #ffffff;
+}
+
+/* 賽事選單 */
+
+.tournament-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.tournament-selector label {
+  font-size: 14px;
+  color: #a8b3c5;
+  white-space: nowrap;
+}
+
+.tournament-selector select {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #374151;
+  border-radius: 10px;
+  background: #1c2430;
+  color: #f1f5f9;
+}
+
+.tournament-selector button {
+  padding: 12px;
+  border: 1px solid #374151;
+  border-radius: 10px;
+  background: #1c2430;
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+
+/* 紀錄頁面 */
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.result-button {
+  min-height: 110px;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  padding: 16px 8px;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  transition: transform 0.1s, filter 0.1s;
+}
+
+.result-button:active {
+  transform: scale(0.96);
+  filter: brightness(1.25);
+}
+
+.all_fold {
+  background: #176b48;
+}
+
+.result-button.all_fold {
+  grid-column: 1 / -1;
+  min-height: 120px;
+}
+
+.heads_up {
+  background: #205e91;
+}
+
+.three_way {
+  background: #63449b;
+}
+
+.four_plus {
+  background: #926033;
+}
+
+.facing_4bet {
+  background: #963b3b;
+}
+
+.undo-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 18px;
+  border: 1px solid #374151;
+  border-radius: 10px;
+  background: #1c2430;
+  color: #e2e8f0;
+}
+
+.record-summary {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #161d27;
+  color: #a8b3c5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.record-summary p {
+  margin: 6px 0;
+}
+
+/* 統計頁面 */
+
+.stats-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.stats-total {
+  padding: 20px;
+  background: #161d27;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stats-total span,
+.stat-card span {
+  display: block;
+  color: #a8b3c5;
+  font-size: 14px;
+}
+
+.stats-total strong {
+  display: block;
+  font-size: 38px;
+  margin-top: 8px;
+}
+
+.stats-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-card {
+  background: #161d27;
+  padding: 18px 12px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 8px;
+}
+
+.green-text {
+  color: #34d399;
+}
+
+.stats-breakdown {
+  background: #161d27;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.stat-row {
+  margin-bottom: 22px;
+}
+
+.stat-row:last-child {
+  margin-bottom: 0;
+}
+
+.stat-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.stat-track {
+  height: 10px;
+  background: #293241;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  min-height: 0;
+  border-radius: 6px;
+  transition: width 0.2s;
+}
+
+.sample-progress {
+  background: #161d27;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.sample-progress strong {
+  float: right;
+}
+
+.sample-progress .stat-track {
+  margin-top: 14px;
+}
+
+/* 資料管理頁面 */
+
+.data-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.data-panel {
+  padding: 18px;
+  background: #161d27;
+  border-radius: 12px;
+}
+
+.data-panel h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.data-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #293241;
+}
+
+.data-row:last-child {
+  border-bottom: none;
+}
+
+.data-row strong {
+  display: block;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.data-row small {
+  display: block;
+  margin-top: 5px;
+  color: #8492a6;
+  font-size: 12px;
+}
+
+.data-row span {
+  color: #a8b3c5;
+  font-size: 13px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.delete-button {
+  padding: 8px 14px;
+  border: 1px solid #783b3b;
+  border-radius: 8px;
+  background: #352020;
+  color: #fca5a5;
+  white-space: nowrap;
+}
+
+/* 操作回饋 */
+
+.feedback-area {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.feedback-message {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  animation: feedback-pop 0.2s ease-out;
+}
+
+.feedback-message.add {
+  background: #15382b;
+  color: #6ee7b7;
+  border: 1px solid #276749;
+}
+
+.feedback-message.undo {
+  background: #392b1c;
+  color: #fdba74;
+  border: 1px solid #926033;
+}
+
+.undo-button {
+  transition: transform 0.1s, filter 0.1s;
+}
+
+.undo-button:not(:disabled):active {
+  transform: scale(0.96);
+  filter: brightness(1.5);
+}
+
+.record-summary {
+  margin-top: 4px;
+}
+
+@keyframes feedback-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 賽事管理按鈕 */
+
+.tournament-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rename-button {
+  padding: 8px 12px;
+  border: 1px solid #365574;
+  border-radius: 8px;
+  background: #1e3046;
+  color: #93c5fd;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rename-button:active {
+  transform: scale(0.95);
+  filter: brightness(1.3);
+}
+
+/* 資料重置按鈕 */
+.data-panel > .delete-button {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+}
+
+.data-panel > p {
+  font-size: 13px;
+  color: #94a3b8;
+}
