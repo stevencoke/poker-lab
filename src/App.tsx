@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { RESULTS } from "./types";
 import type { ThreeBetRecord, ThreeBetResult } from "./types";
 import {
+  loadSessions,
+  saveSessions,
   loadRecords,
   saveRecords,
   loadTournaments,
@@ -18,15 +20,23 @@ function App() {
     "record" | "stats" | "data"
   >("record");
 
+  const [sessions, setSessions] = useState(loadSessions);
   const [records, setRecords] = useState(loadRecords);
   const [tournaments, setTournaments] = useState(loadTournaments);
   const [tournament, setTournament] = useState(loadSelectedTournament);
+
+  const [enabledSessionId, setEnabledSessionId] = useState<string>();
+  const [newTournament, setNewTournament] = useState<string | null>(null);
 
   const [feedback, setFeedback] = useState<{
     type: "add" | "undo";
     message: string;
     id: string;
   } | null>(null);
+
+  useEffect(() => {
+    saveSessions(sessions);
+  }, [sessions]);
 
   useEffect(() => {
     saveRecords(records);
@@ -65,12 +75,44 @@ function App() {
     return value.replace(/\s+/g, "").toLowerCase();
   }
 
+  const latestSession = sessions.at(-1);
+  const unfinishedSession =
+    latestSession?.tournament === tournament && !latestSession.ended
+      ? latestSession
+      : undefined;
+
+  const currentSession =
+    unfinishedSession?.id === enabledSessionId ? unfinishedSession : undefined;
+
+  function startSession() {
+    const session = {
+      id: crypto.randomUUID(),
+      tournament,
+      startedAt: new Date().toISOString(),
+    };
+
+    setSessions((previous) => [...previous, session]);
+    setEnabledSessionId(session.id);
+    setFeedback(null);
+  }
+
+  function endSession() {
+    setSessions((previous) =>
+      previous.map((session) =>
+        session.id === currentSession?.id ? { ...session, ended: true } : session
+      )
+    );
+  }
+
   function addRecord(result: ThreeBetResult) {
+    if (!currentSession) return;
+
     const record: ThreeBetRecord = {
       id: crypto.randomUUID(),
       timestamp: new Date().toISOString(),
       tournament,
       result,
+      sessionId: currentSession.id,
     };
 
     setRecords((prev) => [...prev, record]);
@@ -95,9 +137,10 @@ function App() {
   }
 
   function addTournament() {
-    const name = window.prompt("請輸入錦標賽名稱")?.trim();
+    const name = newTournament?.trim();
 
     if (!name) return;
+    setNewTournament(null);
 
     const existing = tournaments.find(
       (item) => normalize(item) === normalize(name)
@@ -144,31 +187,42 @@ function App() {
     )
   );
 
+  setSessions((prev) =>
+    prev.map((session) =>
+      session.tournament === oldName
+        ? { ...session, tournament: newName }
+        : session
+    )
+  );
+
   if (tournament === oldName) {
     setTournament(newName);
   }
 }
-function clearAllRecords() {
-  if (records.length === 0) return;
+  function clearAllRecords() {
+    if (records.length === 0 && sessions.length === 0) return;
 
-  const confirmed = window.confirm(
-    `確定清空全部 ${records.length} 筆紀錄？\n\n` +
-    "所有賽事的統計與歷史紀錄都會被清除，" +
-    "但賽事名稱會保留。\n\n" +
-    "請確認你已經匯出 CSV 備份。"
-  );
+    const confirmed = window.confirm(
+      `確定清空所有賽事類型的 ${records.length} 筆 3bet 紀錄和 ${sessions.length} 場場次？\n\n` +
+      "賽事類型名稱會保留。CSV 只能備份 3bet 明細，清空後無法用 CSV 還原場次。"
+    );
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  setRecords([]);
-  setFeedback(null);
+    setRecords([]);
+    setSessions([]);
+    setFeedback(null);
 
-  window.alert("所有紀錄已清空，賽事名稱已保留。");
-}
+    window.alert("3bet 紀錄與場次已清空，賽事類型名稱已保留。");
+  }
+
   function deleteTournament(name: string) {
     if (tournaments.length <= 1) return;
 
-    if (records.some((r) => r.tournament === name)) {
+    if (
+      records.some((record) => record.tournament === name) ||
+      sessions.some((session) => session.tournament === name)
+    ) {
       return;
     }
 
@@ -279,9 +333,10 @@ function clearAllRecords() {
 
       {page !== "data" && (
         <section className="tournament-selector">
-          <label>賽事類型</label>
+          <label htmlFor="tournament">賽事類型</label>
 
           <select
+            id="tournament"
             value={tournament}
             onChange={(e) => setTournament(e.target.value)}
           >
@@ -292,20 +347,65 @@ function clearAllRecords() {
             ))}
           </select>
 
-          <button onClick={addTournament}>
-            ＋ 新增
+          <button
+            type="button"
+            aria-label="加類型（新增賽事類型）"
+            aria-expanded={newTournament !== null}
+            onClick={() => setNewTournament(newTournament === null ? "" : null)}
+          >
+            ＋ 加類型
           </button>
+
+          {newTournament !== null && (
+            <form
+              className="tournament-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                addTournament();
+              }}
+            >
+              <input
+                aria-label="新賽事類型名稱"
+                placeholder="輸入賽事類型名稱"
+                value={newTournament}
+                onChange={(event) => setNewTournament(event.target.value)}
+                autoFocus
+              />
+              <button type="submit" disabled={!newTournament.trim()}>新增</button>
+              <button type="button" onClick={() => setNewTournament(null)}>取消</button>
+            </form>
+          )}
         </section>
       )}
 
       {page === "record" && (
         <>
+          <section className="session-controls" aria-label="場次紀錄">
+            <span>
+              {currentSession
+                ? `本場 3bet：${currentRecords.filter((record) => record.sessionId === currentSession.id).length} 次`
+                : unfinishedSession
+                  ? "上次場次尚未結束"
+                  : "請先按「開始新一場」才能記錄 3bet"}
+            </span>
+            <button type="button" onClick={startSession}>開始新一場</button>
+            {unfinishedSession && !currentSession && (
+              <button type="button" onClick={() => setEnabledSessionId(unfinishedSession.id)}>
+                繼續本場
+              </button>
+            )}
+            {currentSession && (
+              <button type="button" onClick={endSession}>結束本場</button>
+            )}
+          </section>
+
           <section className="result-grid">
             {(Object.keys(RESULTS) as ThreeBetResult[]).map(
               (result) => (
                 <button
                   key={result}
                   className={`result-button ${result}`}
+                  disabled={!currentSession}
                   onClick={() => addRecord(result)}
                 >
                   {RESULTS[result]}
@@ -335,7 +435,7 @@ function clearAllRecords() {
 
           <section className="record-summary">
             <p>賽事：{tournament}</p>
-            <p>3bet 累積次數：{currentRecords.length}</p>
+            <p>{tournament} 賽事累積 3bet：{currentRecords.length} 次</p>
             <p>
               最後一筆：
               {lastRecord
@@ -347,12 +447,17 @@ function clearAllRecords() {
       )}
 
       {page === "stats" && (
-        <Stats records={currentRecords} />
+        <Stats
+          tournament={tournament}
+          records={currentRecords}
+          sessions={sessions.filter((session) => session.tournament === tournament)}
+        />
       )}
 
       {page === "data" && (
         <Data
           records={records}
+          sessions={sessions}
           tournaments={tournaments}
           onDeleteTournament={deleteTournament}
           onImportRecords={handleImportRecords}

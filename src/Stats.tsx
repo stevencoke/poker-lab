@@ -1,12 +1,24 @@
 import { RESULTS } from "./types";
-import type { ThreeBetRecord, ThreeBetResult } from "./types";
+import type { ThreeBetRecord, ThreeBetResult, TournamentSession } from "./types";
 
 type StatsProps = {
+  tournament: string;
   records: ThreeBetRecord[];
+  sessions: TournamentSession[];
 };
 
-export default function Stats({ records }: StatsProps) {
+export default function Stats({ tournament, records, sessions }: StatsProps) {
   const total = records.length;
+
+  const countsBySession = new Map(
+    sessions.map((session) => [session.id, 0])
+  );
+  for (const record of records) {
+    if (!record.sessionId) continue;
+    const count = countsBySession.get(record.sessionId);
+    if (count !== undefined) countsBySession.set(record.sessionId, count + 1);
+  }
+  const sessionTotal = [...countsBySession.values()].reduce((sum, count) => sum + count, 0);
 
   function count(result: ThreeBetResult) {
     return records.filter((r) => r.result === result).length;
@@ -24,9 +36,26 @@ export default function Stats({ records }: StatsProps) {
   return (
     <section className="stats-page">
       <div className="stats-total">
-        <span>3bet 累積次數</span>
-        <strong>{total}</strong>
+        <span>{tournament} 賽事累積 3bet</span>
+        <strong>{total} 次</strong>
       </div>
+
+      <section className="stats-breakdown">
+        <h3>場次統計</h3>
+        <p>已記錄場次：{sessions.length} 場</p>
+        {sessions.length > 0 && (
+          <>
+            <p>場次內 3bet：{sessionTotal} 次</p>
+            <p>已記錄場次平均：{(sessionTotal / sessions.length).toFixed(1)} 次</p>
+            {[...sessions].reverse().map((session) => (
+              <div className="stat-label" key={session.id}>
+                <span>{new Date(session.startedAt).toLocaleString("zh-TW")}</span>
+                <span>{countsBySession.get(session.id)} 次</span>
+              </div>
+            ))}
+          </>
+        )}
+      </section>
 
       <div className="stats-overview">
         <div className="stat-card">
@@ -77,7 +106,7 @@ export default function Stats({ records }: StatsProps) {
 
         <div className="stat-track">
           <div
-            className="stat-fill heads_up"
+            className="stat-fill"
             style={{
               width: `${Math.min(total / 50, 1) * 100}%`,
             }}

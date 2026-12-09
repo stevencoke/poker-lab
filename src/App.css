@@ -1,3 +1,25 @@
+/* 紀錄按鈕與統計長條共用的結果配色 */
+
+.all_fold {
+  --result-color: #a9cdbb;
+}
+
+.heads_up {
+  --result-color: #acc6df;
+}
+
+.three_way {
+  --result-color: #c7b7dc;
+}
+
+.four_plus {
+  --result-color: #e9c68e;
+}
+
+.facing_4bet {
+  --result-color: #e4adb8;
+}
+
 .app {
   max-width: 480px;
   margin: 0 auto;
@@ -57,6 +79,7 @@ h2 {
 
 .tournament-selector {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-bottom: 24px;
@@ -68,7 +91,8 @@ h2 {
   white-space: nowrap;
 }
 
-.tournament-selector select {
+.tournament-selector select,
+.tournament-form input {
   flex: 1;
   min-width: 0;
   padding: 12px;
@@ -87,7 +111,33 @@ h2 {
   white-space: nowrap;
 }
 
+.tournament-form {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 8px;
+}
+
 /* 紀錄頁面 */
+
+.session-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.session-controls span {
+  flex: 1 1 150px;
+}
+
+.session-controls button {
+  padding: 8px 12px;
+  border: 1px solid #365574;
+  border-radius: 10px;
+  background: #1e3046;
+  color: #f1f5f9;
+}
 
 .result-grid {
   display: grid;
@@ -96,11 +146,12 @@ h2 {
 }
 
 .result-button {
+  background: var(--result-color);
   min-height: 110px;
   border: 1px solid #ffffff26;
   border-radius: 14px;
   padding: 16px 8px;
-  color: white;
+  color: #17212b;
   font-size: 17px;
   font-weight: 600;
   transition: transform 0.1s, filter 0.1s;
@@ -111,29 +162,9 @@ h2 {
   filter: brightness(1.25);
 }
 
-.all_fold {
-  background: #176b48;
-}
-
 .result-button.all_fold {
   grid-column: 1 / -1;
   min-height: 120px;
-}
-
-.heads_up {
-  background: #205e91;
-}
-
-.three_way {
-  background: #63449b;
-}
-
-.four_plus {
-  background: #926033;
-}
-
-.facing_4bet {
-  background: #963b3b;
 }
 
 .undo-button {
@@ -241,6 +272,7 @@ h2 {
 }
 
 .stat-fill {
+  background: var(--result-color);
   height: 100%;
   min-height: 0;
   border-radius: 6px;
@@ -252,6 +284,10 @@ h2 {
   padding: 16px;
   border-radius: 12px;
   font-size: 14px;
+}
+
+.sample-progress .stat-fill {
+  background: #205e91;
 }
 
 .sample-progress strong {

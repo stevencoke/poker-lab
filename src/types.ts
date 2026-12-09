@@ -8,11 +8,19 @@ export const RESULTS = {
 
 export type ThreeBetResult = keyof typeof RESULTS;
 
+export type TournamentSession = {
+  id: string;
+  tournament: string;
+  startedAt: string;
+  ended?: boolean;
+};
+
 export type ThreeBetRecord = {
   id: string;
   timestamp: string;
   tournament: string;
   result: ThreeBetResult;
+  sessionId?: string;
 };
 
 export const DEFAULT_TOURNAMENTS = [

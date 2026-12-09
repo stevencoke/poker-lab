@@ -1,9 +1,10 @@
 import { RESULTS } from "./types";
-import type { ThreeBetRecord } from "./types";
+import type { ThreeBetRecord, TournamentSession } from "./types";
 import { exportCSV, importCSV } from "./csv";
 
 type DataProps = {
   records: ThreeBetRecord[];
+  sessions: TournamentSession[];
   tournaments: string[];
   onDeleteTournament: (name: string) => void;
   onImportRecords?: (records: ThreeBetRecord[]) => void;
@@ -13,6 +14,7 @@ type DataProps = {
 
 export default function Data({
   records,
+  sessions,
   tournaments,
   onDeleteTournament,
   onImportRecords,
@@ -36,6 +38,7 @@ export default function Data({
     <section className="data-page">
       <div className="data-panel">
         <h3>資料備份</h3>
+        <p>CSV 僅備份 3bet 明細。場次和歸屬資料儲存在目前的瀏覽器。</p>
 
         <button
           className="undo-button"
@@ -76,13 +79,13 @@ export default function Data({
 
 <button
   className="delete-button"
-  disabled={records.length === 0}
+  disabled={records.length === 0 && sessions.length === 0}
   onClick={onClearRecords}
 >
   清空所有紀錄
 </button>
 
-<p>清空前請先匯出 CSV 備份。</p>
+<p>清空會移除所有賽事類型的 3bet 紀錄和場次。CSV 只能備份 3bet 明細。</p>
 
 </div>
 
@@ -112,7 +115,9 @@ export default function Data({
   <button
     className="delete-button"
     disabled={
-      count > 0 || tournaments.length <= 1
+      count > 0 ||
+      sessions.some((session) => session.tournament === name) ||
+      tournaments.length <= 1
     }
     onClick={() => onDeleteTournament(name)}
   >
